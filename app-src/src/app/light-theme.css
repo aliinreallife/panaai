@@ -1,24 +1,19 @@
-/* Light theme polish. Loaded last; every rule is scoped to html[data-theme=light] so dark mode is untouched. */
-html[data-theme=light]{--muted:#6d665a;--secondary:#4c463c;--border:#e2dccf;--gold:#8f6312;--control-gradient:linear-gradient(120deg,#fffdf8,#f8f3e8);--chart-bar-1:#e9d29b;--chart-bar-2:#cfa65a;--chart-bar-3:#a97d32;--chart-tip-1:#3d2d12;--chart-tip-2:#2a2116}
-html[data-theme=light] body{background:radial-gradient(ellipse at 70% 0%,#f0dcae33,transparent 55%),var(--canvas)}
+/* Light theme surface and shadow adjustments. */
 
-html[data-theme=light] .quick-links>a,html[data-theme=light] .quick-links>button{background:var(--card);border-color:var(--border);box-shadow:0 1px 2px #503d170a}
-html[data-theme=light] .quick-links>a:hover,html[data-theme=light] .quick-links>button:hover{border-color:#c9a14d;background:#fffaf0}
-html[data-theme=light] .quick-symbol{background:#b1871e17}
+html[data-theme=light] .quick-links>a,html[data-theme=light] .quick-links>button{background:var(--card);border-color:var(--border);box-shadow:0 1px 2px #1111110a}
+html[data-theme=light] .quick-links>a:hover,html[data-theme=light] .quick-links>button:hover{border-color:var(--gold);background:var(--hover)}
+html[data-theme=light] .quick-symbol{background:var(--green-soft)}
 
 /* Header and rail: no dark-mode translucent whites, soft card surfaces instead. */
-html[data-theme=light] .header-search{background:var(--card);box-shadow:0 1px 2px #503d170a}
-html[data-theme=light] .pana-shell .sidebar.pana-rail{background:var(--card);box-shadow:0 6px 22px #503d170a}
-html[data-theme=light] .rail-link:hover{background:#b1871e12}
-html[data-theme=light] .rail-tooltip{box-shadow:0 8px 25px #503d171f}
+html[data-theme=light] .header-search{background:var(--card);box-shadow:0 1px 2px #1111110a}
+html[data-theme=light] .pana-shell .sidebar.pana-rail{background:var(--card);box-shadow:0 6px 22px #1111110a}
+html[data-theme=light] .rail-link:hover:not(.rail-active){background:var(--hover)}
+html[data-theme=light] .rail-tooltip{box-shadow:0 8px 25px #1111111f}
 
-/* Balance card waves: keep them subtle on cream. */
+/* Balance card waves: keep them subtle on light surfaces. */
 html[data-theme=light] .balance-waves{opacity:.6}
 html[data-theme=light] .balance-card .wallet-wave{opacity:.25;mix-blend-mode:multiply}
 
-/* Order timeline: readable check mark on the gold dot. */
-html[data-theme=light] .order-timeline li.done .timeline-dot{color:#fff}
-html[data-theme=light] .order-timeline li.current .timeline-dot{background:#fff8e8}
 
 /* Both themes: give the order status badge room above the timeline. */
 .order-detail-top+.order-timeline{margin-top:14px}

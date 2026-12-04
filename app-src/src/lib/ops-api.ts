@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { tariffProviders } from "@/lib/model-tariff";
 import { z } from "zod";
 import { ApiError, PRICING, isDemo, pricingFor, sandboxOnly } from "@/lib/server";
 import { authorizeAdmin, confirmMfa, demoTotp, dropElevation, elevate, enrollMfa, securityStatus } from "@/lib/security";
@@ -60,6 +61,36 @@ export async function adminOps(req: NextRequest, user: User, route: string, body
   await authorizeAdmin(user, route, req.method);
   const seg = route.split("/");
   const m = req.method;
+
+  if (route === "admin/models/tariff" && (m === "GET" || m === "PUT")) {
+    const { comparison, comparisonPrefix } = await import("@/lib/provider-comparison");
+    const { resolveModelCatalog } = await import("@/lib/models");
+    const catalog = await resolveModelCatalog(user.settings);
+    const view = await comparison(user, catalog.map(item => item.id));
+    if (m === "GET") return ok(view);
+    const input = z.object({
+      model: z.string().min(1).max(256),
+      selected: z.enum(["none", ...tariffProviders]),
+      factor: z.number().positive().max(1000).optional(),
+    }).strict().parse(await body());
+    if (!view.ids.includes(input.model)) throw new ApiError("unknown_model", "مدل پیدا نشد.", 404);
+    const provider = input.selected;
+    if (provider !== "none" && !view.feeds[provider].models?.some(row => row.id === input.model)) {
+      throw new ApiError("unavailable_model", "عرضه مدل توسط این تأمین‌کننده تأیید نشده است.", 409);
+    }
+    const prefix = comparisonPrefix(user.id);
+    await db.transaction(async tx => {
+      const entries = [{ key: prefix + "model:" + input.model, value: { selected: provider } as Record<string, unknown> }];
+      if (provider !== "none" && input.factor !== undefined) entries.push({ key: prefix + "factor:" + provider, value: { factor: input.factor } });
+      for (const entry of entries) {
+        await tx.insert(s.platformState).values(entry).onConflictDoUpdate({ target: s.platformState.key, set: { value: entry.value, updatedAt: new Date() } });
+      }
+      await tx.insert(s.audit).values({ userId: user.id, action: "model.tariff_updated", details: input });
+    });
+    view.selections[input.model] = provider;
+    if (provider !== "none" && input.factor !== undefined) view.factors[provider] = input.factor;
+    return ok(view);
+  }
 
   /* ---- security / MFA ---- */
   if (route === "admin/security" && m === "GET") return ok(await securityStatus(user));

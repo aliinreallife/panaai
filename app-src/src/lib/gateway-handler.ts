@@ -1,3 +1,4 @@
+import { canServeModel } from "./model-tariff";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { keys, users } from "@/db/schema";
@@ -45,9 +46,12 @@ export async function handle(req: NextRequest, context: { params: Promise<{ path
 
     const path = (await context.params).path.join("/");
     const live = cvcLiveDispatchEnabled();
+    const { modelChoices } = await import("./provider-comparison");
+    const choices = await modelChoices(user.id);
+    const routable = (id: string) => canServeModel(choices[id]);
     const catalog = await resolveModelCatalog(user.settings);
-    const enabledCatalog = catalog.filter(m => user.settings[`model:${m.id}`] !== false && (!key.allowedModels.length || key.allowedModels.includes(m.id)));
-    const sandboxModels = MODEL_CATALOG.filter(m => user.settings[`model:${m.id}`] !== false && (!key.allowedModels.length || key.allowedModels.includes(m.id)));
+    const enabledCatalog = catalog.filter(m => routable(m.id) && user.settings[`model:${m.id}`] !== false && (!key.allowedModels.length || key.allowedModels.includes(m.id)));
+    const sandboxModels = MODEL_CATALOG.filter(m => routable(m.id) && user.settings[`model:${m.id}`] !== false && (!key.allowedModels.length || key.allowedModels.includes(m.id)));
 
     if (path === "models" && req.method === "GET") {
       const provider = await evaluateProvider(user);
@@ -81,6 +85,7 @@ export async function handle(req: NextRequest, context: { params: Promise<{ path
     if (body.stream === true) return error("streaming_not_supported", "پاسخ جریانی هنوز پشتیبانی نمی‌شود؛ stream را false بگذارید.", 400);
 
     const model = String(body.model || "");
+    if (!routable(model)) return error("model_unavailable", "این مدل در دسترس نیست.", 503);
     const synced = catalog.find(m => m.id === model);
     const knownSandbox = !!MODEL_PRICES[model];
     if (live) {

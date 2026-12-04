@@ -179,6 +179,8 @@ export async function fetchCvcModels(cfg: CvcConfig = cvcConfig()): Promise<CvcF
   try {
     const { status, body } = await cvcFetchJson(cvcModelsUrl(cfg), cfg.runtimeKey);
     if (status < 200 || status >= 300) return { ok: false, status, source: "cvc_models", code: errorCode(body) ?? "http_error", message: errorMessage(body) };
+    const list = body as { data?: unknown; models?: unknown } | null;
+    if (![body, list?.data, list?.models].some(Array.isArray)) return { ok: false, status, code: "invalid_catalog", source: "cvc_models" };
     return { ok: true, status, data: parseCvcModels(body), source: "cvc_models" };
   } catch {
     return { ok: false, status: 0, source: "cvc_unreachable", code: "network_error" };

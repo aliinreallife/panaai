@@ -1,3 +1,4 @@
+import { canServeModel } from "./model-tariff";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -333,7 +334,9 @@ export async function handler(req: NextRequest, context: Context) {
       }).parse(await json(req));
       const { resolveModelCatalog } = await import("@/lib/models");
       const catalog = await resolveModelCatalog(user.settings);
-      const allowedIds = new Set(catalog.map(m => m.id));
+      const { modelChoices } = await import("./provider-comparison");
+      const choices = await modelChoices(user.id);
+      const allowedIds = new Set(catalog.filter(m => canServeModel(choices[m.id])).map(m => m.id));
       if (input.allowedModels.some(id => !allowedIds.has(id))) throw new ApiError("model_disabled", "یکی از مدل‌های انتخاب‌شده در فهرست فعال نیست.");
       // Soft allocation: key budgets earmark wallet credits without debiting lots.
       const secret = `pana-${randomBytes(30).toString("hex")}`;
@@ -439,7 +442,9 @@ export async function handler(req: NextRequest, context: Context) {
       if (input.allowedModels) {
         const { resolveModelCatalog } = await import("@/lib/models");
         const catalog = await resolveModelCatalog(user.settings);
-        const allowedIds = new Set(catalog.map(m => m.id));
+        const { modelChoices } = await import("./provider-comparison");
+        const choices = await modelChoices(user.id);
+        const allowedIds = new Set(catalog.filter(m => canServeModel(choices[m.id])).map(m => m.id));
         if (input.allowedModels.some(modelId => !allowedIds.has(modelId))) throw new ApiError("model_disabled", "یکی از مدل‌های انتخاب‌شده در فهرست فعال نیست.");
       }
       const updated = await db.transaction(async tx => {
