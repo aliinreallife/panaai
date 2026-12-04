@@ -22,7 +22,9 @@ export function TariffComparison({ view, busy, save }: {
       {!model && <p>مدلی پیدا نشد.</p>}
     </section>
     {model && <><section className="routing-providers"><h3>تأمین‌کننده</h3><p><bdi>{model}</bdi></p>
-      {tariffProviders.map(p=><button key={p} aria-pressed={p===provider} onClick={()=>inspect(p)}><b>{p.toUpperCase()}</b><small>{state(p)}</small></button>)}
+      {tariffProviders.map(p=><button key={p} aria-pressed={p===provider}
+        onPointerEnter={e=>{ if (e.pointerType === "mouse" || e.pointerType === "pen") inspect(p); }}
+        onFocus={()=>inspect(p)} onClick={()=>inspect(p)}><b>{p.toUpperCase()}</b><small>{state(p)}</small></button>)}
       <button className="routing-off" disabled={busy || selected==="none"} onClick={()=>save(model,"none")}>هیچ‌کدام · غیرفعال کردن</button>
       <p aria-live="polite">انتخاب فعلی <strong>{selected==="none" ? "غیرفعال برای کاربران" : selected?.toUpperCase() ?? "پیش‌فرض سامانه"}</strong></p>
     </section>
