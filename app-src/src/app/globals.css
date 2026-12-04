@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-:root{--canvas:#f6f8f7;--card:#fff;--text:#283630;--muted:#829087;--secondary:#637269;--border:#e7ece8;--green:#287d67;--green-dark:#206451;--green-soft:#eaf3ee;--hover:#f4f7f5;--warm:#b28c54;--warning:#9a732f;--warning-bg:#fbf6ec;--warning-border:#eee2c8;--danger:#b65451;--danger-bg:#fbedeb;--blue:#587f9a;--blue-bg:#edf3f7;--sidebar-width:246px;--shadow:0 2px 3px rgba(32,57,44,.015);color-scheme:light}
-[data-theme=dark]{--canvas:#171e21;--card:#222b2e;--text:#e7eeea;--muted:#92a49b;--secondary:#b4c1ba;--border:#35403f;--green:#83c9ad;--green-dark:#9cdcc1;--green-soft:#283f36;--hover:#2a3435;--warm:#d7b47c;--warning:#e0be83;--warning-bg:#393325;--warning-border:#534833;--danger:#ebaaa5;--danger-bg:#442e2d;--blue:#a0c2da;--blue-bg:#293a46;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scrollbar-gutter:stable}
 body{margin:0;font-family:var(--font-ui);font-size:var(--fs-base);font-weight:400;line-height:1.75;color:var(--text);background:var(--canvas);-webkit-font-smoothing:antialiased}

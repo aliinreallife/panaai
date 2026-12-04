@@ -1,0 +1,15 @@
+.routing-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr);border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--card);text-align:start}
+.routing-board section{padding:clamp(14px,2vw,26px);min-width:0}.routing-board section+section{border-inline-start:1px solid var(--border)}
+.routing-board h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;font-size:18px}.routing-board small{font-size:12px;line-height:1.8}.routing-board h3 small{font-weight:500}
+.routing-board input,.routing-board button{font:inherit}.routing-board input{box-sizing:border-box;width:100%;color:inherit;border:1px solid var(--border);background:var(--card);border-radius:9px;padding:9px 12px}
+.routing-list{max-height:330px;overflow:auto;margin-block-start:12px}
+.routing-list button,.routing-providers button{display:flex;align-items:center;justify-content:space-between;text-align:start;color:inherit;background:transparent;border:1px solid transparent;border-radius:9px;padding:11px;width:100%;cursor:pointer;gap:6px}
+.routing-board button:focus-visible,.routing-board input:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.routing-board button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.routing-providers button{border-color:var(--border);margin-block:7px}.routing-providers .routing-off{font-size:13px;justify-content:center}
+.routing-board p{font-size:13px;margin-block:10px;overflow-wrap:anywhere}.routing-board bdi{overflow-wrap:anywhere}.routing-board strong{display:inline-block;margin-inline-start:5px}
+.routing-price{background:color-mix(in srgb,var(--gold) 5%,var(--card))}.routing-price header{border-bottom:1px solid var(--border);margin-bottom:14px}.routing-price header h3{font-size:28px;letter-spacing:-1px}
+.routing-amount{font-size:26px;font-weight:700}.routing-offer{padding-block:9px;border-bottom:1px solid var(--border)}.routing-offer small,.routing-price form label{display:block}
+.routing-price form{margin-block:18px;display:grid;gap:10px}.routing-price label{font-size:12px}.routing-price input{margin-top:6px}
+@media(max-width:800px){.routing-board{grid-template-columns:1fr 1fr}.routing-board .routing-price{grid-column:1/-1;border-inline-start:0;border-block-start:1px solid var(--border)}}
+@media(max-width:500px){.routing-board{display:block}.routing-board section+section{border-inline-start:0;border-block-start:1px solid var(--border)}.routing-list{max-height:140px}}

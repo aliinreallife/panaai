@@ -1,3 +1,4 @@
+import { canServeModel } from "./model-tariff";
 import "server-only";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -202,11 +203,12 @@ export async function dataFor(user: typeof s.users.$inferSelect) {
   const { evaluateProvider } = await import("@/lib/provider");
   await ensureDefaults(user);
   const { resolveModelCatalog } = await import("@/lib/models");
-  const [provider, packageRows, refundRows, models] = await Promise.all([
+  const { modelChoices } = await import("./provider-comparison");
+  const [provider, packageRows, refundRows, models, choices] = await Promise.all([
     evaluateProvider(user),
     db.select().from(s.packages).where(and(eq(s.packages.userId, user.id), eq(s.packages.active, true))).orderBy(asc(s.packages.sort)),
     db.select().from(s.refunds).where(eq(s.refunds.userId, user.id)).orderBy(desc(s.refunds.createdAt)),
-    resolveModelCatalog(user.settings),
+    resolveModelCatalog(user.settings), modelChoices(user.id),
   ]);
   const own = <T>(column: T) => eq(column as unknown as typeof s.keys.userId, user.id);
   const [keyRows, orderRows, lotRows, eventRows, analytics, usageRows, auditRows, ticketRows] = await Promise.all([
@@ -252,7 +254,7 @@ export async function dataFor(user: typeof s.users.$inferSelect) {
     service: { state: provider.state, admits: provider.admits, checkedAt: provider.checkedAt },
     account: { state: user.state, role: isOperator(user.role) ? user.role : "customer", operator: isOperator(user.role) },
     mode: isDemo ? "sandbox" as const : "live" as const,
-    models,
+    models: models.filter(m => canServeModel(choices[m.id])),
     packages: packageRows.map(p => ({ id: p.id, label: p.label, subtitle: p.subtitle, amountToman: p.amountToman, icon: p.icon, featured: p.featured })),
     refunds: refundRows,
     // Wholesale upstream rate stays off the customer payload.
